@@ -2,7 +2,6 @@
 import os
 import subprocess
 import json
-import codecs
 import shutil
 import n4d.responses
 import configparser
@@ -57,6 +56,7 @@ class EasySitesManager:
 		self.sites_template = self.templates_folder / "sites_template.html"
 		self.systemdUnit_template = self.templates_folder / "systemd_mount.template"
 		self.index_mount_template = self.templates_folder / "index_mount_template.html"
+		self.sites_config = {}
 		
 	def read_conf(self):
 		
@@ -715,10 +715,12 @@ class EasySitesManager:
 			backup_icon = self.backup_path / f"easy-{orig_id}.png"
 			if backup_icon.is_file():
 				shutil.copy2(backup_icon, self.icons_path / f"easy-{orig_id}.png")
+		'''
 		if link:
 			backup_link = self.backup_path / f"easy-{orig_id}.json"
 			if backup_link.is_file():
 				shutil.copy2(backup_link, self.links_path / f"easy-{orig_id}.json")
+		'''
 			
 	#def _undo_edit_changes
 				
@@ -770,7 +772,7 @@ class EasySitesManager:
 					icon = html.escape(data["icon"],quote=True)
 
 					sites_blocks.append(
-						f'<a href="{url}"" title="{name}">\n'
+						f'<a href="{url}" title="{name}">\n'
 						f'	<div class="cardlink">\n'
 						f'		<img class="cardicon" src="icons/{icon}" alt="">\n'
 						f'		<div class="cardname">{name}</div>\n'
