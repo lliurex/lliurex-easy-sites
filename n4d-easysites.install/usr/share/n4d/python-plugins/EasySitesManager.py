@@ -142,7 +142,12 @@ class EasySitesManager:
 					return self._build_create_response(False,result["code"])
 
 			if info["mountUnit"]:
-				result = self._mount_site_content(info["sync_folder"],info["site_folder"],info["systemdUnit"],info["auto_mount"])
+				result = self._mount_site_content(
+								info["sync_folder"],
+								info["site_folder"],
+								info["systemdUnit"],
+								info["auto_mount"]
+							)
 			else:
 				result = self._sync_site_content(info["sync_folder"],info["site_folder"])
 
@@ -206,7 +211,13 @@ class EasySitesManager:
 			else:
 				if 'sync_content' in actions_todo:
 					if info.get("mountUnit"):
-						result_sync = self._mount_site_content(info["sync_folder"],info["site_folder"],info["systemdUnit"],info["auto_mount"],is_mount_active)
+						result_sync = self._mount_site_content(
+											info["sync_folder"],
+											info["site_folder"],
+											info["systemdUnit"],
+											info["auto_mount"],
+											is_mount_active
+										)
 					else:
 						result_sync = self._sync_site_content(info["sync_folder"],info["site_folder"])	
 					
@@ -246,7 +257,14 @@ class EasySitesManager:
 
 		except RuntimeError as err:
 			if rename_changed or icon_changed or sync_changed:
-				self._undo_edit_changes(orig_id,info["id"],rename_changed,icon_changed,info.get("systemdUnit"),is_mount_active)
+				self._undo_edit_changes(
+						orig_id,info["id"],
+						rename_changed,
+						icon_changed,
+						info.get("systemdUnit"),
+						is_mount_active
+					)
+
 			if err.args and isinstance(err.args[0],dict):
 				result = err.args[0]
 
@@ -416,7 +434,12 @@ class EasySitesManager:
 		old_sync_folder = site_info.get("sync_folder")
 
 		if site_info.get("mountUnit"):
-			result = self._mount_site_content(sync_from,site_info["site_folder"],site_info["systemdUnit"],site_info["auto_mount"])
+			result = self._mount_site_content(
+							sync_from,
+							site_info["site_folder"],
+							site_info["systemdUnit"],
+							site_info["auto_mount"]
+						)
 		else:
 			result = self._sync_site_content(sync_from,site_info["site_folder"])
 
@@ -427,7 +450,12 @@ class EasySitesManager:
 			result_write = self.write_conf(updated_info).get("return")
 			if not result_write.get("status"):
 				if site_info.get("mountUnit") and old_sync_folder:
-					self._mount_site_content(old_sync_folder,site_info["site_folder"],site_info["systemdUnit"],site_info["auto_mount"])					
+					self._mount_site_content(
+							old_sync_folder,
+							site_info["site_folder"],
+							site_info["systemdUnit"],
+							site_info["auto_mount"]
+						)					
 			
 				result = result_write
 
@@ -550,7 +578,7 @@ class EasySitesManager:
 						orig_systemd_unit,
 						orig_config["auto_mount"],
 						is_mount_active
-				)
+					)
 
 			return result_rename_folder
 
@@ -783,7 +811,7 @@ class EasySitesManager:
 					orig_systemd_unit,
 					orig_config["auto_mount"],
 					is_mount_active
-			)
+				)
 
 		if icon:
 			backup_icon = self.backup_path / f"easy-{orig_id}.png"
@@ -1103,7 +1131,8 @@ class EasySitesManager:
 				"msg":f"Invalid systemd action: {action}",
 				"code": EasySitesManager.EDIT_SITE_ERROR,
 				"data": ""
-				}
+			}
+
 			return n4d.responses.build_successful_call_response(result)
 
 		code_ok, code_error = action_codes[action]
