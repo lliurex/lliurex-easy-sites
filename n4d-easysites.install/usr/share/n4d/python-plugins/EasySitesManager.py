@@ -178,7 +178,7 @@ class EasySitesManager:
 		}
 
 		if not orig_config:
-			result["msg"]: f"Original site config not found: {orig_id}"
+			result["msg"] = f"Original site config not found: {orig_id}"
 			return n4d.responses.build_successful_call_response(result)
 
 		actions_todo = self._get_actions_todo(info,orig_id,required_sync,pixbuf_path)
@@ -190,7 +190,7 @@ class EasySitesManager:
 			return n4d.responses.build_successful_call_response(result)
 
 		orig_systemd_unit = orig_config.get("systemdUnit")
-		is_mount_active = self._get_systemdUnit_status(orig_systemd_unit)
+		is_mount_active = self._get_systemdUnit_status(orig_systemd_unit) if orig_systemd_unit else False
 
 		icon_changed = False
 		rename_changed = False
@@ -206,7 +206,7 @@ class EasySitesManager:
 			else:
 				if 'sync_content' in actions_todo:
 					if info.get("mountUnit"):
-						result_sync = self._mount_site_content(info["sync_folder"],info["site_folder"],info["systemdUnit"],info["auto_mount"])
+						result_sync = self._mount_site_content(info["sync_folder"],info["site_folder"],info["systemdUnit"],info["auto_mount"],is_mount_active)
 					else:
 						result_sync = self._sync_site_content(info["sync_folder"],info["site_folder"])	
 					
@@ -235,7 +235,6 @@ class EasySitesManager:
 				success_code = EasySitesManager.EDIT_SITE_SUCCESSFUL
 
 			if not result_save.get("status"):
-				#self._undo_edit_changes(orig_id,info["id"],rename_changed,icon_changed,info["systemdUnit"])
 				raise RuntimeError(result_save)
 
 			result = {
@@ -747,13 +746,13 @@ class EasySitesManager:
 	
 	def _undo_edit_changes(self,orig_id,new_id,rename,icon,systemd_unit=None,is_mount_active=True):
 		
-		orig_config = self.sites_config.ge(orig_id,{})
+		orig_config = self.sites_config.get(orig_id,{})
 
 		if not orig_config and getattr(self,"backup_path_config",None):
 			backup_conf = self.backup_path_config / f"easy-{orig_id}.json"
 
 			if backup_conf.is_file():
-				with backup_conf.read("r",encoding="utf-8") as fd:
+				with backup_conf.open("r",encoding="utf-8") as fd:
 					orig_config = json.load(fd)
 
 		if rename:
@@ -775,16 +774,16 @@ class EasySitesManager:
 				if orig_config:
 					self.sites_config[orig_id] = orig_config
 
-			orig_systemd_unit = orig_config.get("systemdUnit")
+		orig_systemd_unit = orig_config.get("systemdUnit")
 
-			if orig_systemd_unit is not None:
-				self._mount_site_content(
-						orig_config["sync_folder"],
-						orig_config["site_folder"],
-						orig_systemd_unit,
-						orig_config["auto_mount"],
-						is_mount_active
-				)
+		if orig_systemd_unit is not None:
+			self._mount_site_content(
+					orig_config["sync_folder"],
+					orig_config["site_folder"],
+					orig_systemd_unit,
+					orig_config["auto_mount"],
+					is_mount_active
+			)
 
 		if icon:
 			backup_icon = self.backup_path / f"easy-{orig_id}.png"
